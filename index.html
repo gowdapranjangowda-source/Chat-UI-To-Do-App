@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do / Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      width: 360px;
+      padding: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      color: white;
+    }
+
+    h3 {
+      text-align: center;
+      margin-top: 0;
+      letter-spacing: 1px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    button {
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.3s;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: black;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .add-btn:hover {
+      background: #222;
+      transform: scale(1.03);
+    }
+
+    .item {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .item span {
+      font-size: 14px;
+    }
+
+    .done {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .actions button {
+      background: black;
+      color: white;
+      margin-left: 5px;
+    }
+
+    .actions button:hover {
+      transform: scale(1.1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h3>✨ To-Do / Chat</h3>
+  <input id="text" placeholder="Enter task or message">
+  <button class="add-btn" onclick="add()">Add</button>
+
+  <div id="list"></div>
+</div>
+
+<script>
+  let data = JSON.parse(localStorage.getItem("data")) || [];
+
+  function save() {
+    localStorage.setItem("data", JSON.stringify(data));
+  }
+
+  function add() {
+    const text = document.getElementById("text").value;
+    if (!text) return alert("Enter something");
+
+    data.push({ text, done: false });
+    document.getElementById("text").value = "";
+
+    save();
+    render();
+  }
+
+  function toggle(i) {
+    data[i].done = !data[i].done;
+    save();
+    render();
+  }
+
+  function remove(i) {
+    data.splice(i, 1);
+    save();
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    if (data.length === 0) {
+      list.innerHTML = "<p>No items yet</p>";
+      return;
+    }
+
+    data.forEach((item, i) => {
+      list.innerHTML += `
+        <div class="item">
+          <span class="${item.done ? 'done' : ''}">${item.text}</span>
+          <div class="actions">
+            <button onclick="toggle(${i})">✓</button>
+            <button onclick="remove(${i})">✕</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  render();
+</script>
+
+</body>
+</html>
